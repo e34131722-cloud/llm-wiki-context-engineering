@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Context Engineering 新手入門教學簡報</title>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --card-bg: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-secondary: #818cf8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+    main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px;
+    }
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 960px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 44px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.4);
+      animation: fadeIn 0.3s ease;
+    }
+    .slide.active { display: block; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    h1 { font-size: 2.5rem; margin-bottom: 16px; line-height: 1.25; background: linear-gradient(90deg, #38bdf8, #818cf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    h2 { font-size: 1.8rem; margin-bottom: 20px; color: var(--accent); border-left: 4px solid var(--accent); padding-left: 14px; }
+    p { font-size: 1.1rem; line-height: 1.7; color: #cbd5e1; margin-bottom: 14px; }
+    .analogy-box {
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 4px solid var(--accent);
+      padding: 18px;
+      border-radius: 8px;
+      margin: 18px 0;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 16px; }
+    .card {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--border);
+      padding: 18px;
+      border-radius: 12px;
+    }
+    .card h3 { color: var(--accent-secondary); margin-bottom: 8px; font-size: 1.15rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 1.02rem; }
+    th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--accent); background: rgba(15, 23, 42, 0.5); }
+    ul { padding-left: 22px; line-height: 1.75; font-size: 1.05rem; color: #cbd5e1; }
+    li { margin-bottom: 8px; }
+    .wiki-tag { display: inline-block; margin-top: 20px; font-size: 0.8rem; color: var(--text-muted); background: #0f172a; padding: 4px 10px; border-radius: 6px; }
+    footer {
+      padding: 16px 32px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--border);
+    }
+    button {
+      background: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 10px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.2s;
+    }
+    button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; }
+    .progress { font-weight: 600; color: var(--accent); }
+  </style>
+</head>
+<body>
+  <header>
+    <span>LLM Wiki 教學簡報｜Context Engineering（上下文工程）</span>
+    <span class="badge">使用鍵盤 ← → 方向鍵切換頁面</span>
+  </header>
+
+  <main>
+    <section class="slide active">
+      <p style="color: var(--accent); font-weight: 600; margin-bottom: 8px;">AI 系統架構核心概念</p>
+      <h1>什麼是 Context Engineering？<br>（上下文工程新手指南）</h1>
+      <p style="font-size: 1.25rem; margin-top: 20px;">從「寫好一句指令」進化到「為 AI 打造完美的資訊工作台」</p>
+      <div class="analogy-box">
+        <strong>🎯 學習目標：</strong> 即使沒有寫過 AI 程式，也能在 5 分鐘內搞懂什麼是 Context、它由哪 4 塊積木組成、為什麼塞太多資料會變笨，以及工程師的 4 大管理心法。
+      </div>
+      <span class="wiki-tag">知識來源：wiki/01_Overview.md</span>
+    </section>
+
+    <section class="slide">
+      <h2>1. 一句話秒懂：實習生辦公桌比喻</h2>
+      <p>想像 AI 是一位剛報到、智商很高但<strong>沒有任何公司背景記憶</strong>的實習生：</p>
+      <div class="grid-2">
+        <div class="card">
+          <h3>🗣️ Prompt Engineering（提示詞工程）</h3>
+          <p>專注於<strong>「把這一次的口頭指令講清楚」</strong>。</p>
+          <p style="font-size: 0.95rem; color: var(--text-muted);">例子：「請用禮貌但堅定的語氣，幫我寫一封婉拒客戶殺價的信。」</p>
+        </div>
+        <div class="card">
+          <h3>🗂️ Context Engineering（上下文工程）</h3>
+          <p>專注於<strong>「把整張辦公桌的資料準備好」</strong>。</p>
+          <p style="font-size: 0.95rem; color: var(--text-muted);">例子：在實習生桌上放好公司報價規章、過去三個月的客戶往來摘要，並給他查詢庫存的權限。</p>
+        </div>
+      </div>
+      <span class="wiki-tag">知識來源：wiki/01_Overview.md & wiki/02_Prompt_vs_Context.md</span>
+    </section>
+
+    <section class="slide">
+      <h2>2. Prompt vs. Context Engineering 差異對照</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>比較維度</th>
+            <th>Prompt Engineering</th>
+            <th>Context Engineering</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>核心關注點</strong></td>
+            <td>單次指令的措辭與技巧</td>
+            <td>整個系統的資訊供給與架構</td>
+          </tr>
+          <tr>
+            <td><strong>組裝方式</strong></td>
+            <td>人工靜態撰寫、反覆微調</td>
+            <td>程式化動態過濾、自動組裝</td>
+          </tr>
+          <tr>
+            <td><strong>解決的痛點</strong></td>
+            <td>AI 聽不懂需求、語氣不符</td>
+            <td>缺乏背景知識、長任務失憶、資訊過載</td>
+          </tr>
+        </tbody>
+      </table>
+      <span class="wiki-tag">知識來源：wiki/02_Prompt_vs_Context.md</span>
+    </section>
+
+    <section class="slide">
+      <h2>3. Context 的四大核心組成元件</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>1️⃣ 系統指令 (System Instructions)</h3>
+          <p style="font-size: 0.98rem;">設定角色與邊界，保持「適中高度（Goldilocks Zone）」，不過度死板也不模糊。</p>
+        </div>
+        <div class="card">
+          <h3>2️⃣ 記憶與草稿本 (Memory & Scratchpad)</h3>
+          <p style="font-size: 0.98rem;">結合短期對話、工作草稿本（Scratchpad）與跨對話長期記憶。</p>
+        </div>
+        <div class="card">
+          <h3>3️⃣ 外部知識檢索 (Knowledge / RAG)</h3>
+          <p style="font-size: 0.98rem;">像圖書館借書一樣，即時從文件庫或 Wiki 撈出最相關的段落。</p>
+        </div>
+        <div class="card">
+          <h3>4️⃣ 工具與環境狀態 (Tools & MCP)</h3>
+          <p style="font-size: 0.98rem;">提供精簡的工具定義（如透過 MCP 標準協議）與當下時間、權限狀態。</p>
+        </div>
+      </div>
+      <span class="wiki-tag">知識來源：wiki/03_System_Instructions.md ~ wiki/06_Tools_and_MCP.md</span>
+    </section>
+
+    <section class="slide">
+      <h2>4. 常見災難：塞太多資料反而讓 AI 變笨</h2>
+      <p>把所有資料一股腦全塞進視窗會引發<strong>上下文腐化（Context Rot）</strong>：</p>
+      <ul>
+        <li><strong>大海撈針失靈（Lost in the Middle）：</strong> AI 注意力呈 U 型曲線，開頭與結尾記得最牢，極易漏看塞在「正中間」的關鍵規則。</li>
+        <li><strong>上下文污染（Context Pollution）：</strong> 過時文件或無關閒聊會干擾判斷並誘發幻覺。</li>
+        <li><strong>成本與延遲飆升：</strong> 輸入 Token 越多，運算費用越高、等待回覆越慢。</li>
+      </ul>
+      <span class="wiki-tag">知識來源：wiki/07_Context_Rot_and_Lost_in_Middle.md</span>
+    </section>
+
+    <section class="slide">
+      <h2>5. 四大上下文管理策略（Write / Select / Compress / Isolate）</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>✍️ 寫入 (Write) & 🔍 篩選 (Select)</h3>
+          <ul style="font-size: 0.96rem;">
+            <li><strong>寫入：</strong> 將筆記與進度存到外部草稿本，不佔用對話視窗。</li>
+            <li><strong>篩選：</strong> 透過檢索與重排序，只挑最相關的前幾筆資料。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>🗜️ 壓縮 (Compress) & 🧱 隔離 (Isolate)</h3>
+          <ul style="font-size: 0.96rem;">
+            <li><strong>壓縮：</strong> 定期摘要冗長歷史與工具輸出，釋放空間。</li>
+            <li><strong>隔離：</strong> 拆分子任務給獨立子代理（Sub-agents），互不污染。</li>
+          </ul>
+        </div>
+      </div>
+      <span class="wiki-tag">知識來源：wiki/08_Optimization_Write_Select.md & wiki/09_Optimization_Compress_Isolate.md</span>
+    </section>
+
+    <section class="slide">
+      <h2>6. 結構化排版、品質把關與實務應用</h2>
+      <div class="grid-2">
+        <div class="card">
+          <h3>📐 工程實務與除錯</h3>
+          <ul style="font-size: 0.96rem;">
+            <li>用 <strong>XML / Markdown 標籤</strong> 分隔規則與資料。</li>
+            <li>妥善分配 <strong>Token 預算</strong>，避免單一區塊失控。</li>
+            <li>除錯時直接檢查「實際送出的 Context」，並把檢查點往前移。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h3>💡 實際應用場景</h3>
+          <p style="font-size: 0.96rem;"><strong>AI 寫程式助手（如 Cursor）</strong>只精準抓取正在修改的檔案與報錯訊息；<strong>深度研究代理</strong>則用子代理分頭讀網頁再寫入草稿本，都是 Context Engineering 的最佳實踐。</p>
+        </div>
+      </div>
+      <span class="wiki-tag">知識來源：wiki/10_Structuring_and_Formatting.md ~ wiki/12_Use_Cases.md</span>
+    </section>
+  </main>
+
+  <footer>
+    <button id="prevBtn" onclick="changeSlide(-1)">← 上一頁</button>
+    <span class="progress" id="progressText">1 / 7</span>
+    <button id="nextBtn" onclick="changeSlide(1)">下一頁 →</button>
+  </footer>
+
+  <script>
+    let currentSlide = 0;
+    const slides = document.querySelectorAll('.slide');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const progressText = document.getElementById('progressText');
+
+    function updateSlide() {
+      slides.forEach((s, idx) => s.classList.toggle('active', idx === currentSlide));
+      prevBtn.disabled = currentSlide === 0;
+      nextBtn.disabled = currentSlide === slides.length - 1;
+      progressText.textContent = `${currentSlide + 1} / ${slides.length}`;
+    }
+
+    function changeSlide(dir) {
+      currentSlide = Math.max(0, Math.min(slides.length - 1, currentSlide + dir));
+      updateSlide();
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ') changeSlide(1);
+      if (e.key === 'ArrowLeft') changeSlide(-1);
+    });
+
+    updateSlide();
+  </script>
+</body>
+</html>
